@@ -1,0 +1,56 @@
+# Basic Configuration
+hostname: rancher.internal
+bootstrapPassword: "Rancher!2025$Secure#Pwd8"
+
+# Replica Configuration
+replicas: 1
+
+# Image Configuration
+image:
+  repository: rancher/rancher
+  tag: stable
+  pullPolicy: IfNotPresent
+
+# Ingress Configuration (Disabled for internal only)
+ingress:
+  enabled: false
+
+# Service Configuration (Internal LoadBalancer)
+service:
+  type: LoadBalancer
+  annotations:
+    cloud.google.com/load-balancer-type: "Internal"
+    cloud.google.com/load-balancer-subnet: "your-subnet-name"
+
+# OR use ClusterIP for complete internal access
+# service:
+#   type: ClusterIP
+
+# TLS Configuration
+tls: rancher
+
+# Resource Configuration
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+
+# Security Configuration
+extraEnv:
+  - name: CATTLE_TLS_MIN_VERSION
+    value: "1.2"
+
+# Audit Log
+auditLog:
+  level: 1
+
+busyboxImage: busybox:1.35.0
+
+# Additional args for internal configuration
+rancherArgs:
+  - --http-listen-port=80
+  - --https-listen-port=443
+  - --add-local=auto

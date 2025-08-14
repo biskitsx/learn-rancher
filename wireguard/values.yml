@@ -1,0 +1,217 @@
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchLabels:
+            app: "{{ .Release.Name }}-wireguard"
+            role: vpn
+        topologyKey: kubernetes.io/hostname
+autoscaling:
+  enabled: false
+  maxReplicas: 10
+  minReplicas: 3
+  targetCPUUtilizationPercentage: 75
+configSecretName: null
+configSecretProperty: wg0.conf
+daemonSet: false
+deploymentStrategy:
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+  type: RollingUpdate
+disableConfigManagement: false
+disablePrivateKeyManagement: false
+disruptionBudget:
+  enabled: true
+  minAvailable: 2
+extraConfigMaps: []
+extraEnv: {}
+extraSideCars: []
+extraStorage: []
+healthSideCar:
+  enabled: false
+  hostPort: 13000
+  image:
+    pullPolicy: Always
+    repository: ghcr.io/bryopsida/http-healthcheck-sidecar
+    tag: main
+  resources:
+    limits:
+      cpu: 100m
+      ephemeral-storage: 256Mi
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      ephemeral-storage: 8Mi
+      memory: 256Mi
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsGroup: 10001
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  service:
+    enabled: true
+    nodePort: 31313
+    port: 3000
+    type: NodePort
+  useHostPort: false
+hostPort: 51820
+image:
+  pullPolicy: Always
+  repository: ghcr.io/bryopsida/wireguard
+  tag: main
+initContainer:
+  image:
+    repository: busybox
+    tag: latest
+  resources:
+    limits:
+      cpu: 100m
+      ephemeral-storage: 64Mi
+      memory: 64Mi
+    requests:
+      cpu: 100m
+      ephemeral-storage: 8Mi
+      memory: 64Mi
+keygenJob:
+  command:
+    - /job/entry-point.sh
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    privileged: false
+    readOnlyRootFilesystem: true
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+  extraEnv: {}
+  extraScripts: {}
+  image:
+    pullPolicy: Always
+    repository: ghcr.io/curium-rocks/wg-kubectl
+    tag: latest
+  podAnnotations: {}
+  podSecurityContext:
+    fsGroup: 1000
+    fsGroupChangePolicy: Always
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    limits:
+      cpu: 100m
+      ephemeral-storage: 128Mi
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      ephemeral-storage: 8Mi
+      memory: 256Mi
+  useWireguardManager: true
+  wireguardMgrImage:
+    pullPolicy: Always
+    repository: ghcr.io/bryopsida/k8s-wireguard-mgr
+    tag: main
+labels: {}
+metrics:
+  dashboard:
+    annotations: {}
+    enabled: true
+    labels:
+      grafana_dashboard: "1"
+  enabled: false
+  extraEnv:
+    EXPORT_LATEST_HANDSHAKE_DELAY: "true"
+    PROMETHEUS_WIREGUARD_EXPORTER_ADDRESS: 0.0.0.0
+    PROMETHEUS_WIREGUARD_EXPORTER_CONFIG_FILE_NAMES: /etc/wireguard/{{ .Values.configSecretProperty }}
+    PROMETHEUS_WIREGUARD_EXPORTER_EXPORT_REMOTE_IP_AND_PORT_ENABLED: "true"
+    PROMETHEUS_WIREGUARD_EXPORTER_INTERFACES: all
+    PROMETHEUS_WIREGUARD_EXPORTER_PREPEND_SUDO_ENABLED: "false"
+    PROMETHEUS_WIREGUARD_EXPORTER_SEPARATE_ALLOWED_IPS_ENABLED: "true"
+    PROMETHEUS_WIREGUARD_EXPORTER_VERBOSE_ENABLED: "false"
+  image:
+    pullPolicy: IfNotPresent
+    repository: docker.io/mindflavor/prometheus-wireguard-exporter
+    tag: 3.6.6
+  prometheusRule:
+    annotations: {}
+    enabled: false
+    groups: []
+    labels: {}
+    namespace: ""
+  resources:
+    limits:
+      cpu: 100m
+      ephemeral-storage: 128Mi
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      ephemeral-storage: 8Mi
+      memory: 256Mi
+  service:
+    annotations: {}
+    labels: {}
+    port: 9586
+  serviceMonitor:
+    annotations: {}
+    enabled: true
+    honorLabels: false
+    interval: 30s
+    jobLabel: ""
+    labels: {}
+    metricRelabelings: []
+    namespace: ""
+    path: /metrics
+    port: exporter
+    relabelings: []
+    scrapeTimeout: ""
+    selector: {}
+nodeSelector: {}
+podAnnotations: {}
+replicaCount: 1
+resources:
+  limits:
+    cpu: 100m
+    ephemeral-storage: 128Mi
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    ephemeral-storage: 8Mi
+    memory: 256Mi
+runPodOnHostNetwork: false
+runtimeClassName: null
+secretName: null
+securityContext:
+  allowPrivilegeEscalation: true
+  privileged: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+service:
+  annotations: {}
+  enabled: true
+  externalTrafficPolicy: ""
+  extraPorts: []
+  loadBalancerClass: ""
+  loadBalancerIP: ""
+  nodePort: 31820
+  port: 51820
+  type: LoadBalancer
+tolerations: []
+useHostPort: false
+volumeMounts: {}
+volumes: {}
+wireguard:
+  clients:
+    - AllowedIPs: 10.34.0.2/32
+      PublicKey: OK1QtVER9dLg2JspAl22ZAtAZKNX4PWNPal8ZjFUNHM=
+  interfaceOpts: {}
+  natAddSourceNet: true
+  serverAddress: 10.34.0.1/24
+  serverCidr: 10.34.0.0/24
+global:
+  cattle:
+    systemProjectId: p-gj8pr

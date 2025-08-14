@@ -1,0 +1,141 @@
+community:
+  config:
+    affinityEnabled: false
+    auth:
+      allowedProviders: EMAIL
+      existingSecret: ''
+      github:
+        callbackUrl: ''
+        clientId: ''
+        clientSecret: ''
+        scope: ''
+      google:
+        callbackUrl: ''
+        clientId: ''
+        clientSecret: ''
+        scope: ''
+      microsoft:
+        callbackUrl: ''
+        clientId: ''
+        clientSecret: ''
+        scope: ''
+        tenant: ''
+    authjwt:
+      accessTokenValidity: 1d
+      dataEncryptionKey: data encryption key with 32 char
+      jwtSecret: dummyJwtSecret
+      magicLinkTokenValidity: 3
+      refreshTokenValidity: 1d
+      sessionSecret: dummySessionSecret
+      tokenSaltComplexity: 10
+    community:
+      enableSubpathBasedAccess: true
+    database:
+      external: false
+      url: postgres://user:password@hostname:port/database?sslmode=require
+    links:
+      privacyPolicy: https://docs.example.com/privacy
+      tos: https://docs.example.com/terms
+    mailer:
+      addressFrom: '"Dummy Name" <dummy@example.com>'
+      enable: false
+      smtp:
+        host: smtp.example.com
+        password: password
+        port: '587'
+        secure: false
+        tlsRejectUnauthorized: false
+        url: smtps://user:pass@smtp.example.com
+        user: user
+      useCustomConfigs: false
+    nodeHostnames: node-1,node-2
+    postgresql:
+      database: hoppscotchCommunity
+      image: postgres:15
+      password: hoppscotch123
+      persistence:
+        size: 8Gi
+        storageClass: ''
+      username: hoppscotch
+    rateLimit:
+      max: 100
+      ttl: 60
+    urls:
+      admin: https://hoppscotch.suphakit.xyz/admin
+      backend:
+        api: https://hoppscotch.suphakit.xyz/backend/v1
+        gql: https://hoppscotch.suphakit.xyz/backend/graphql
+        ws: wss://hoppscotch.suphakit.xyz/backend/graphql
+      base: https://hoppscotch.suphakit.xyz
+      redirect: https://hoppscotch.suphakit.xyz
+      shortcode: https://hoppscotch.suphakit.xyz
+      whitelistedOrigins: >-
+        https://hoppscotch.suphakit.xyz/backend,https://hoppscotch.suphakit.xyz,https://hoppscotch.suphakit.xyz/admin
+  image:
+    pullPolicy: IfNotPresent
+    repository: hoppscotch/hoppscotch
+    tag: latest
+  migration:
+    upgradeEnabled: false
+  replicas: 1
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+global:
+  externalIP: 0.0.0.0
+  namespace: default
+  cattle:
+    systemProjectId: p-gj8pr
+service:
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: 'false'
+    service.kubernetes.io/load-balancer-type: External
+  apiVersion: v1
+  app: hoppscotch-community
+  externalTrafficPolicy: '{{ .Values.service.ingress.enabled | ternary "" "Cluster" }}'
+  ingress:
+    adminHost: null
+    backendHost: null
+    className: nginx
+    enabled: true
+    mainHost: hoppscotch.suphakit.xyz
+    annotations:
+      kubernetes.io/ingress.class: nginx
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+  name: hoppscotch-community
+  ports:
+    admin:
+      name: admin
+      port: 3100
+      protocol: TCP
+      targetPort: 3100
+    backend:
+      name: backend
+      port: 3170
+      protocol: TCP
+      targetPort: 3170
+    frontend:
+      name: frontend
+      port: 3000
+      protocol: TCP
+      targetPort: 3000
+    subpath:
+      name: subpath
+      port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: hoppscotch-community
+  tls:
+    enabled: true
+    secretName: hoppscotch-tls
+  type: '{{ .Values.service.ingress.enabled | ternary "ClusterIP" "LoadBalancer" }}'
+serviceAccount:
+  annotations: {}
+  name: ''
+
