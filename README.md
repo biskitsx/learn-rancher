@@ -17,16 +17,3 @@ can access the rancher via wireguard vpn
 ใช้ cert lets encrypt และ ทำ oauth กับ google
 
 - https://hoppscotch.suphakit.xyz
-
-## test evidence
-
-1. kubectl get ns,ingress,svc,po -A
-   ![alt text](image-3.png)
-2. kubectl describe certificate
-   ![alt text](image-4.png)
-3. openssl s_client -connect hoppscotch.suphakit.xyz:443 -servername hoppscotch.suphakit.xyz | openssl x509 -noout -dates -issuer
-   ![alt text](image-5.png)
-4. google login ได้
-   ![alt text](image-6.png)
-5. เข้า rancher จากเนตนอกไม่ได้
-   ![alt text](image-7.png)
